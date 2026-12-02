@@ -1,0 +1,16 @@
+{
+  "name": "whackflow-chrome-extension",
+  "version": "0.1.0",
+  "description": "WHACKFLOW Google Chrome Extension (Manifest V3) — Repository Intelligence, Staged Commit Classification, and Grounded README Generation.",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.js",
+    "watch": "tsc -w -p tsconfig.json",
+    "test": "node scripts/test-extension.js"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.270",
+    "@types/node": "^20.11.0",
+    "typescript": "^5.4.5"
+  }
+}

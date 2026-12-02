@@ -1,0 +1,74 @@
+name: "WHACKFLOW README Intelligence"
+description: "Analyze a repository and generate or update a personalized, grounded README.md."
+author: "WHACKFLOW"
+
+inputs:
+  repo_path:
+    description: "Path to the target repository root."
+    required: false
+    default: "."
+  problem_statement:
+    description: "Optional problem statement text."
+    required: false
+    default: ""
+  problem_statement_file:
+    description: "Optional path to a problem statement file inside the repository."
+    required: false
+    default: ""
+  provider:
+    description: "Optional AI provider override (auto, ollama, openai, anthropic, gemini, rule_based)."
+    required: false
+    default: ""
+  model:
+    description: "Optional AI model override."
+    required: false
+    default: ""
+  preserve_existing:
+    description: "Preserve existing badges, images, links, and custom sections."
+    required: false
+    default: "true"
+  dry_run:
+    description: "Validate and report diff without modifying README on disk."
+    required: false
+    default: "false"
+
+outputs:
+  has_changes:
+    description: "Whether the generated README differs from the existing README."
+    value: ${{ steps.run_whackflow.outputs.has_changes }}
+  category:
+    description: "Detected project category."
+    value: ${{ steps.run_whackflow.outputs.category }}
+  is_valid:
+    description: "Whether Markdown validation passed."
+    value: ${{ steps.run_whackflow.outputs.is_valid }}
+  readme_path:
+    description: "Target README file path relative to repo_path."
+    value: ${{ steps.run_whackflow.outputs.readme_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install WHACKFLOW Intelligence Engine
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install "${{ github.action_path }}/../engine"
+
+    - name: Run WHACKFLOW README Intelligence
+      id: run_whackflow
+      shell: bash
+      env:
+        INPUT_REPO_PATH: ${{ inputs.repo_path }}
+        INPUT_PROBLEM_STATEMENT: ${{ inputs.problem_statement }}
+        INPUT_PROBLEM_STATEMENT_FILE: ${{ inputs.problem_statement_file }}
+        INPUT_PROVIDER: ${{ inputs.provider }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_PRESERVE_EXISTING: ${{ inputs.preserve_existing }}
+        INPUT_DRY_RUN: ${{ inputs.dry_run }}
+      run: python "${{ github.action_path }}/main.py"

@@ -1,0 +1,48 @@
+# WHACKFLOW Repository Configuration Example
+# Copy to `.whackflow.yml` in the root of your repository.
+
+project_name: my-hackathon-project
+
+# Optional hackathon or product problem statement used to personalize README output.
+problem_statement: >
+  Build a developer-first workflow intelligence tool that classifies staged Git
+  changes and maintains accurate, repository-grounded documentation.
+
+# Alternatively, point to a markdown or text file in the repository:
+# problem_statement_file: PROBLEM_STATEMENT.md
+
+ai:
+  # Supported providers: auto | ollama | openai | anthropic | gemini | rule_based
+  provider: auto
+  # Examples: llama3.1 (ollama), gpt-4o-mini (openai), claude-3-5-haiku-latest (anthropic), gemini-2.0-flash (gemini)
+  model: llama3.1
+  # Optional custom endpoint (e.g. local Ollama or OpenAI-compatible vLLM/LM Studio)
+  # base_url: http://127.0.0.1:11434
+  # Environment variable holding API key for cloud providers:
+  # api_key_env: OPENAI_API_KEY
+  timeout_seconds: 20.0
+  temperature: 0.15
+
+commit:
+  auto_analyze_on_stage: true
+  require_approval: true
+  ambiguity_threshold: 0.16
+  max_description_length: 72
+
+readme:
+  output_path: README.md
+  preserve_badges: true
+  preserve_links: true
+  preserve_images: true
+  preserve_custom_sections: true
+  include_architecture: true
+  target_branch_prefix: docs/whackflow-readme
+
+ignore_paths:
+  - .git
+  - node_modules
+  - .venv
+  - venv
+  - __pycache__
+  - dist
+  - build

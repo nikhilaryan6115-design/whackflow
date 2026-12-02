@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHACKFLOW Repository Intelligence</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="sidepanel-body">
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand-title">
+        <span id="engine-dot" class="brand-dot"></span>
+        <span>WHACKFLOW</span>
+      </div>
+      <span id="engine-pill" class="status-pill offline">engine: checking</span>
+    </div>
+    <div class="repo-bar">
+      <input id="repo-path-input" class="mono" type="text" placeholder="/path/to/local/git-repo" />
+      <button id="bind-repo-btn" class="btn btn-sm">Load</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="overview">Overview</button>
+    <button class="nav-tab" data-tab="commit">Commit</button>
+    <button class="nav-tab" data-tab="readme">README</button>
+    <button class="nav-tab" data-tab="config">Config</button>
+    <button class="nav-tab" data-tab="history">History</button>
+  </nav>
+
+  <main class="main-scroll">
+    <div id="global-toast" class="notice" style="display:none;"></div>
+
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Repository Status</span>
+          <button id="overview-refresh-btn" class="btn btn-sm">Refresh</button>
+        </div>
+        <div class="kv-grid">
+          <span class="kv-key">Workspace</span><span id="ov-repo" class="kv-val">-</span>
+          <span class="kv-key">Git Branch</span><span id="ov-branch" class="kv-val">-</span>
+          <span class="kv-key">Staged Files</span><span id="ov-staged" class="kv-val">-</span>
+          <span class="kv-key">Category</span><span id="ov-category" class="kv-val">-</span>
+          <span class="kv-key">AI Provider</span><span id="ov-provider" class="kv-val">-</span>
+          <span class="kv-key">Git Hook</span><span id="ov-hook" class="kv-val">-</span>
+        </div>
+      </div>
+
+      <div id="github-context-card" class="card" style="display:none;">
+        <div class="card-header">
+          <span class="card-title">Active GitHub Tab</span>
+          <span class="chip teal">Detected</span>
+        </div>
+        <div class="kv-grid">
+          <span class="kv-key">Repository</span><span id="gh-repo" class="kv-val">-</span>
+          <span class="kv-key">Context</span><span id="gh-kind" class="kv-val">-</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick Actions</div>
+        <div class="btn-row">
+          <button id="qa-analyze-commit" class="btn btn-primary">Analyze Staged Diff</button>
+          <button id="qa-analyze-readme" class="btn">Analyze Workspace</button>
+          <button id="qa-init-config" class="btn">Init .whackflow.yml</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Supported Commit Prefixes</div>
+        <div id="prefix-legend" class="chip-list"></div>
+      </div>
+    </section>
+
+    <!-- COMMIT INTELLIGENCE -->
+    <section id="tab-commit" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Commit Intelligence</span>
+          <div class="btn-row">
+            <button id="analyze-staged-btn" class="btn btn-primary btn-sm">Analyze Staged</button>
+            <button id="regenerate-commit-btn" class="btn btn-sm">Regenerate</button>
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input id="toggle-raw-diff" type="checkbox" />
+          <span>Analyze custom / pasted diff instead of staged Git index</span>
+        </label>
+        <div id="raw-diff-wrap" style="display:none;">
+          <textarea id="raw-diff-input" class="mono" placeholder="Paste unified git diff here..."></textarea>
+          <div class="btn-row" style="margin-top:6px;">
+            <button id="analyze-raw-btn" class="btn btn-sm btn-primary">Classify Pasted Diff</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="commit-fallback-notice" class="notice warn" style="display:none;"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Classification &amp; Confidence</span>
+          <span id="commit-source-chip" class="chip">idle</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-secondary);">
+          <span id="commit-confidence-label">Confidence: -</span>
+          <span id="commit-ambiguity-label"></span>
+        </div>
+        <div class="conf-track"><div id="commit-conf-fill" class="conf-fill"></div></div>
+
+        <div>
+          <label class="field-label">Multi-category candidates</label>
+          <div id="commit-candidates" class="chip-list"></div>
+        </div>
+
+        <div>
+          <label class="field-label" for="commit-prefix-select">Manual Category Override</label>
+          <select id="commit-prefix-select"></select>
+        </div>
+
+        <div>
+          <label class="field-label" for="commit-message-input">Editable Commit Message (&lt;prefix&gt;: &lt;description&gt;)</label>
+          <input id="commit-message-input" class="mono" type="text" placeholder="whack: add feature description" />
+        </div>
+
+        <div class="btn-row">
+          <button id="approve-commit-btn" class="btn btn-teal">Approve &amp; Commit</button>
+          <button id="copy-commit-btn" class="btn">Copy Message</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Reasoning</div>
+        <ul id="commit-reasoning-list" class="compact-list">
+          <li>Run staged diff analysis to inspect classification reasoning.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Staged Files Analyzed</div>
+        <div id="commit-files-list" style="display:flex; flex-direction:column; gap:4px;"></div>
+      </div>
+    </section>
+
+    <!-- README INTELLIGENCE -->
+    <section id="tab-readme" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Problem Statement &amp; Analysis</span>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Upload File
+            <input id="ps-file-input" type="file" accept=".md,.txt" style="display:none;" />
+          </label>
+        </div>
+        <textarea id="ps-textarea" placeholder="Paste hackathon problem statement or project brief (optional)..."></textarea>
+        <div class="btn-row">
+          <button id="analyze-workspace-btn" class="btn">Analyze Workspace</button>
+          <button id="generate-readme-btn" class="btn btn-primary">Generate README</button>
+        </div>
+      </div>
+
+      <div id="readme-analysis-card" class="card" style="display:none;">
+        <div class="card-header">
+          <span class="card-title">Detected Architecture</span>
+          <span id="rm-category-chip" class="chip teal">-</span>
+        </div>
+        <div class="kv-grid">
+          <span class="kv-key">Languages</span><span id="rm-languages" class="kv-val">-</span>
+          <span class="kv-key">Frameworks</span><span id="rm-frameworks" class="kv-val">-</span>
+          <span class="kv-key">Layers</span><span id="rm-layers" class="kv-val">-</span>
+        </div>
+        <div>
+          <label class="field-label">Observed Features &amp; Entry Points</label>
+          <ul id="rm-features-list" class="compact-list"></ul>
+        </div>
+      </div>
+
+      <div id="readme-result-card" class="card" style="display:none;">
+        <div class="card-header">
+          <span class="card-title">README Draft</span>
+          <span id="rm-valid-chip" class="chip teal">valid</span>
+        </div>
+        <div id="rm-preserved-notice" class="notice ok" style="display:none;"></div>
+        <div id="rm-fallback-notice" class="notice warn" style="display:none;"></div>
+
+        <div class="subtabs">
+          <button id="rm-view-preview-btn" class="subtab active">Preview Markdown</button>
+          <button id="rm-view-diff-btn" class="subtab">Compare Old vs New</button>
+          <button id="rm-view-raw-btn" class="subtab">Raw Markdown</button>
+        </div>
+
+        <div id="rm-preview-pane" class="markdown-preview"></div>
+        <div id="rm-diff-pane" class="diff-view" style="display:none;"></div>
+        <textarea id="rm-raw-pane" class="mono" style="display:none; min-height:260px;"></textarea>
+
+        <div class="btn-row">
+          <button id="approve-readme-btn" class="btn btn-teal">Approve &amp; Write README.md</button>
+          <button id="reject-readme-btn" class="btn">Reject</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPOSITORY CONFIGURATION -->
+    <section id="tab-config" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Local Engine Connection</span>
+          <button id="save-engine-url-btn" class="btn btn-sm">Connect</button>
+        </div>
+        <label class="field-label" for="engine-url-input">Python Intelligence Engine URL</label>
+        <input id="engine-url-input" class="mono" type="text" value="http://127.0.0.1:8765" />
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">.whackflow.yml Configuration</span>
+          <button id="cfg-reload-btn" class="btn btn-sm">Reload</button>
+        </div>
+        <div>
+          <label class="field-label" for="cfg-project-name">Project Name</label>
+          <input id="cfg-project-name" type="text" />
+        </div>
+        <div>
+          <label class="field-label" for="cfg-provider">AI Provider (Provider-Independent)</label>
+          <select id="cfg-provider">
+            <option value="auto">auto (detect keys / local Ollama / fallback)</option>
+            <option value="ollama">ollama (local)</option>
+            <option value="openai">openai (or OpenAI-compatible)</option>
+            <option value="anthropic">anthropic</option>
+            <option value="gemini">gemini</option>
+            <option value="rule_based">rule_based (offline deterministic)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="cfg-model">Model Name</label>
+          <input id="cfg-model" class="mono" type="text" placeholder="llama3.1" />
+        </div>
+        <div>
+          <label class="field-label" for="cfg-base-url">Custom Base URL (optional, e.g. Ollama)</label>
+          <input id="cfg-base-url" class="mono" type="text" placeholder="http://127.0.0.1:11434" />
+        </div>
+        <label class="checkbox-row"><input id="cfg-preserve-badges" type="checkbox" checked /><span>Preserve existing badges &amp; links</span></label>
+        <label class="checkbox-row"><input id="cfg-preserve-sections" type="checkbox" checked /><span>Preserve custom README sections</span></label>
+        <div class="btn-row">
+          <button id="cfg-save-btn" class="btn btn-primary">Save .whackflow.yml</button>
+          <button id="cfg-init-btn" class="btn">Initialize Config</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Git Hook Integration</span>
+          <span id="cfg-hook-chip" class="chip">unknown</span>
+        </div>
+        <div class="btn-row">
+          <button id="hook-install-btn" class="btn btn-teal btn-sm">Install Hook</button>
+          <button id="hook-uninstall-btn" class="btn btn-sm">Uninstall Hook</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Repository Intelligence History</span>
+          <button id="history-refresh-btn" class="btn btn-sm">Refresh</button>
+        </div>
+        <div id="history-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/views/sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+[project]
+name = "envguard-cli"
+version = "0.1.0"
+dependencies = ["click>=8.1.0", "pydantic>=2.0.0"]
+
+[project.scripts]
+envguard = "envguard.cli:main"

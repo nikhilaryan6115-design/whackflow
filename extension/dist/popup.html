@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WHACKFLOW</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="popup-body">
+  <div class="card">
+    <div class="brand-row" style="margin-bottom:0;">
+      <div class="brand-title">
+        <span id="pop-dot" class="brand-dot"></span>
+        <span>WHACKFLOW</span>
+      </div>
+      <span id="pop-pill" class="status-pill offline">checking</span>
+    </div>
+    <div class="kv-grid">
+      <span class="kv-key">Repository</span><span id="pop-repo" class="kv-val">-</span>
+      <span class="kv-key">Branch</span><span id="pop-branch" class="kv-val">-</span>
+      <span class="kv-key">Staged</span><span id="pop-staged" class="kv-val">-</span>
+    </div>
+    <div class="btn-row">
+      <button id="open-sidepanel-btn" class="btn btn-primary" style="width:100%;">Open WHACKFLOW Side Panel</button>
+    </div>
+  </div>
+  <script type="module" src="js/views/popup.js"></script>
+</body>
+</html>
